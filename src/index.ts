@@ -2475,10 +2475,10 @@ export function hasUnbuiltMarker(filePath: string): boolean {
 // =============================================================================
 
 /**
- * The page a deployment serves at `/` when it has several. Every deployment
- * has a home page: this file at its root, or, when it holds one HTML page and
- * no `index.html`, that page ({@link homePage}). Beside
- * {@link DEPLOYMENT_CONFIG_FILENAME}, the other file that sets a deployment up.
+ * The page a deployment serves at `/`. Every deployment has one at its root:
+ * ShipStatic publishes websites, and a website starts at its home page.
+ * Beside {@link DEPLOYMENT_CONFIG_FILENAME}, the other file that sets a
+ * deployment up.
  */
 export const DEPLOYMENT_INDEX_FILENAME = 'index.html';
 
@@ -2680,31 +2680,6 @@ function isPagePath(path: string): boolean {
 }
 
 /**
- * The page a deployment of these files serves at `/`, or `undefined` when it
- * has none. It is the {@link DEPLOYMENT_INDEX_FILENAME} at the root when one
- * was sent, published or not: an empty one is refused as empty, never passed
- * over. With no `index.html`, a deployment that holds exactly one HTML page,
- * at its root, and no {@link DEPLOYMENT_CONFIG_FILENAME} has that page as its
- * home: people most often upload one page an AI made (`report.html`), and the
- * name they gave it stays. A person's own `ship.json` decides what `/` serves
- * itself, so beside one the rule asks for an `index.html` as before. The API
- * serves the page at `/` by writing the platform's `ship.json` for it; the
- * file keeps its name and its own address.
- */
-export function homePage(files: readonly DeployEntry[]): string | undefined {
-  if (files.some((file) => canonicalDeployPath(file.path) === DEPLOYMENT_INDEX_FILENAME)) {
-    return publishedPaths(files).includes(DEPLOYMENT_INDEX_FILENAME)
-      ? DEPLOYMENT_INDEX_FILENAME
-      : undefined;
-  }
-  const paths = publishedPaths(files);
-  if (paths.includes(DEPLOYMENT_CONFIG_FILENAME)) return undefined;
-  const pages = paths.filter(isPagePath);
-  const [page] = pages;
-  return pages.length === 1 && page !== undefined && !page.includes('/') ? page : undefined;
-}
-
-/**
  * What a person calls a deployment of these paths: a `page` when it holds one
  * HTML page, a `site` when it holds several or none (CANON.md §6, the two
  * registers). Every surface that names what was just published reads it
@@ -2720,10 +2695,9 @@ export function publishedNoun(paths: readonly string[]): 'page' | 'site' {
  * the refusal names the step that fits: the folder that holds the site when
  * it sits one folder down (the site published from the folder above its
  * build), the page to rename when there are pages but none is the home page
- * (several pages, a page in a folder, or one beside a person's `ship.json`;
- * one page alone at the top is its own home page), and the small page to add
- * when there is no page at all (an image or a PDF published on its own,
- * measured as the most common case).
+ * (a single `report.html`), and the small page to add when there is no page
+ * at all (an image or a PDF published on its own, measured as the most
+ * common case).
  */
 function missingIndexAdvice(paths: readonly string[]): string {
   const folder = nestedIndexFolder(paths);
@@ -2769,7 +2743,7 @@ function repeatedPath(files: readonly DeployEntry[]): string | undefined {
 /**
  * The rules asked of the deployment as a whole, after every file has passed
  * {@link FILE_RULES}: it has files, it names each path once, it has not more
- * than the plan allows, and it has a home page ({@link homePage}). They read the
+ * than the plan allows, and it has a home page at its root. They read the
  * files as SENT, an empty one included, and count only what is published
  * ({@link isPublishedFile}), so the home-page rule can say an `index.html` is
  * empty rather than missing. Paths compare in their canonical form
@@ -2799,7 +2773,7 @@ export const SET_RULES: readonly DeployRule<readonly DeployEntry[]>[] = [
   },
   {
     name: 'index',
-    broken: (files) => homePage(files) === undefined,
+    broken: (files) => !publishedPaths(files).includes(DEPLOYMENT_INDEX_FILENAME),
     sentence: (files) => {
       if (files.some((file) => canonicalDeployPath(file.path) === DEPLOYMENT_INDEX_FILENAME)) {
         return `The ${DEPLOYMENT_INDEX_FILENAME} at the top of your site is empty. It's the page visitors see first, so it needs content.`;
