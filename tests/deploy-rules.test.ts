@@ -16,12 +16,14 @@ import {
   deployRefusal,
   FILE_RULES,
   firstBrokenRule,
+  homePage,
   isDeployablePath,
   isHiddenPath,
   isPublishedFile,
   MAX_PATH_BYTES,
   namedTwice,
   type PlatformLimits,
+  publishedNoun,
   SET_RULES,
   validateFileName,
 } from '../src/index';
@@ -117,7 +119,7 @@ describe('the rules for the deployment as a whole', () => {
     ],
     [
       'index',
-      sent('about.html'),
+      sent('about.html', 'contact.html'),
       "There's no index.html at the top of your site. It's the page visitors see first, so your site needs one. If one of your pages is the main one, put it at the top and name it index.html.",
     ],
   ];
@@ -164,11 +166,23 @@ describe('the home page', () => {
   const refusal = (...paths: (string | DeployEntry)[]) =>
     deployRefusal(sent(...paths), { ...LIMITS, maxFilesCount: 100 });
 
-  it('is index.html at the root, exactly', () => {
+  it('is index.html at the root, or the one page at the top when there is no index.html', () => {
     expect(refusal('index.html', 'a.css')).toBeUndefined();
     expect(refusal('/index.html', 'a.css')).toBeUndefined();
-    expect(refusal('Index.html')).toMatch(/^There's no index.html at the top of your site\./);
-    expect(refusal('index.htm')).toMatch(/^There's no index.html/);
+    expect(refusal('report.html')).toBeUndefined();
+    expect(refusal('report.html', 'chart.png', 'data/rows.json')).toBeUndefined();
+    expect(refusal('Index.html')).toBeUndefined();
+    expect(refusal('notes.htm')).toBeUndefined();
+  });
+
+  it('names the home page: index.html first, then the one page, else none', () => {
+    expect(homePage(sent('index.html', 'about.html'))).toBe('index.html');
+    expect(homePage(sent('/report.html', 'chart.png'))).toBe('report.html');
+    expect(homePage(sent('report.html', 'about.html'))).toBeUndefined();
+    expect(homePage(sent('guide/start.html'))).toBeUndefined();
+    expect(homePage(sent('report.html', 'ship.json'))).toBeUndefined();
+    expect(homePage(sent({ path: 'index.html', size: 0 }, 'report.html'))).toBeUndefined();
+    expect(homePage(sent('photo.png'))).toBeUndefined();
   });
 
   it('names the one folder that holds it, when the site sits a folder down', () => {
@@ -196,10 +210,20 @@ describe('the home page', () => {
   });
 
   it('asks for the main page to be named index.html when there are pages but no home page', () => {
-    expect(refusal('report.html')).toBe(
+    expect(refusal('report.html', 'about.html')).toBe(
       "There's no index.html at the top of your site. It's the page visitors see first, so your site needs one. If one of your pages is the main one, put it at the top and name it index.html.",
     );
     expect(refusal('guide/start.HTM', 'logo.png')).toMatch(/name it index\.html\.$/);
+  });
+
+  it("leaves what / serves to a person's own ship.json: one page beside it still needs an index.html", () => {
+    expect(refusal('report.html', 'ship.json')).toMatch(/name it index\.html\.$/);
+  });
+
+  it('never passes over an index.html that was sent empty', () => {
+    expect(refusal({ path: 'index.html', size: 0 }, 'report.html')).toBe(
+      "The index.html at the top of your site is empty. It's the page visitors see first, so it needs content.",
+    );
   });
 
   it('asks for a small page that links to the file when there is no page at all', () => {
@@ -410,5 +434,19 @@ describe('a traversal', () => {
     expect(deployRefusal(sent('index.html', 'a/../b.html'), LIMITS)).toBe(
       'File "a/../b.html" can\'t be published: a folder or file name in its path starts with a dot, is empty, or is too long.',
     );
+  });
+});
+
+describe('what a person calls what they published', () => {
+  it('is a page when the files hold one HTML page, with or without what it links to', () => {
+    expect(publishedNoun(['report.html'])).toBe('page');
+    expect(publishedNoun(['/index.html', 'style.css', 'chart.png'])).toBe('page');
+    expect(publishedNoun(['deck/slides.HTM'])).toBe('page');
+  });
+
+  it('is a site when they hold several pages, or none', () => {
+    expect(publishedNoun(['index.html', 'about.html'])).toBe('site');
+    expect(publishedNoun(['index.html', '404.html'])).toBe('site');
+    expect(publishedNoun(['photo.png'])).toBe('site');
   });
 });

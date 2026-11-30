@@ -41,7 +41,7 @@ section of `index.ts`; only a subpath entry (`schemas`) is its own file.
 | Picker Accept Hint | `WEB_FILE_ACCEPT`: a file picker's `accept`, a **hint, never a rule** (an allowlist, where the platform's rule is a blocklist). The API's suite holds the invariant that the picker never offers what the platform refuses |
 | Filename Character Validation | `UNSAFE_FILENAME_CHARS`, `hasUnsafeChars()` |
 | Unbuilt Project Markers | `UNBUILT_PROJECT_MARKERS`, `hasUnbuiltMarker()` |
-| Deploy Rules | `FILE_RULES`, `SET_RULES`, `firstBrokenRule`, `brokenSetRule`, `deployRefusal`, `isPublishedFile`, `DeployEntry`, `canonicalDeployPath`, `namedTwice`, `DEPLOYMENT_INDEX_FILENAME`, and the predicates they read, `validateFileName`, `isDeployablePath` (+ `MAX_PATH_BYTES`) and its structural half `isHiddenPath`. See "Deploy rules" |
+| Deploy Rules | `FILE_RULES`, `SET_RULES`, `firstBrokenRule`, `brokenSetRule`, `deployRefusal`, `isPublishedFile`, `DeployEntry`, `canonicalDeployPath`, `namedTwice`, `DEPLOYMENT_INDEX_FILENAME`, `homePage`, `publishedNoun`, and the predicates they read, `validateFileName`, `isDeployablePath` (+ `MAX_PATH_BYTES`) and its structural half `isHiddenPath`. See "Deploy rules" |
 | Common Responses | `PingResponse` (`timestamp` in unix seconds) |
 | Credential Shapes | `AUTH_BASE_PATH`, `AuthMethod`, `API_KEY` / `DEPLOY_TOKEN` / `OAUTH_TOKEN` / `CALLER`, both halves of the Bearer slot (`readBearerValue` reads it, `TokenKind` + `classifyToken` dispatch on it), `OAuthScope` |
 | Deployment Config Constants | `DEPLOYMENT_CONFIG_FILENAME`, `assertShipJsonSyntax` (syntax only, never schema) |
@@ -453,18 +453,30 @@ the others. `tests/deploy-rules.test.ts` holds it.
   fixing it may fix the other.
 - **`SET_RULES`**, the deployment as a whole, after every file: it has files,
   names each path once (an empty file included, since it still names the
-  key), holds no more than the plan allows, and has a home page, `index.html`
-  at its root, exactly (`DEPLOYMENT_INDEX_FILENAME`). ShipStatic publishes
-  websites, and a website starts at its home page. No exception, a
-  `ship.json` that redirects `/` included: a redirect-only site carries an
-  `index.html` nobody sees.
+  key), holds no more than the plan allows, and has a home page
+  (`homePage`): the `index.html` at its root (`DEPLOYMENT_INDEX_FILENAME`),
+  or, with no `index.html` and no `ship.json`, its one HTML page when that page
+  sits at the root. People most often upload one page an AI made
+  (`report.html`), so one page is its own home page and keeps its name; the
+  API serves it at `/` by writing the platform's `ship.json`
+  (`cloudflare/api/DEPLOY.md`, "The platform's files"). A person's own
+  `ship.json` decides what `/` serves itself, so beside one the rule asks for
+  an `index.html`, and a `ship.json` that redirects `/` is no exception: a
+  redirect-only site carries an `index.html` nobody sees. An `index.html` that
+  was sent is the home page even when empty, which is refused as empty rather
+  than passed over.
 - **The home-page refusal ends with the one step that fits the files**
   (`missingIndexAdvice`): the folder to publish when exactly one folder holds
   the shallowest nested `index.html`, the page to rename when there are pages
-  but none at the top (a single `report.html`), and a small page to add when
-  there is no page at all (an image or a PDF alone). The last is the
-  commonest refused upload, so without it most people refused would have no
-  next step.
+  but none can be the home page (several, one in a folder, or one beside a
+  `ship.json`), and a small page to add when there is no page at all (an image
+  or a PDF alone). The last is the commonest refused upload, so without it
+  most people refused would have no next step. A file that is not a page is
+  never a home page: ShipStatic publishes pages and sites, not loose files.
+- **What a person calls the result is read here too** (`publishedNoun`): a
+  `page` when the files hold one HTML page, a `site` when they hold several or
+  none (CANON.md §6). Every surface that names what was just published asks
+  it, so one upload is called one thing everywhere.
 - **Every sentence is complete on its own** and names its file once (the set
   rules name none), so every surface shows it as it is.
 - **Paths compare in one form** (`canonicalDeployPath`: one leading slash
@@ -491,8 +503,8 @@ the others. `tests/deploy-rules.test.ts` holds it.
   refusal is `validation_failed` at 400, and no client reads which rule broke.
   Refused: a `details.rule` carrying the table's `name`, since nothing would
   read it and the sentence already names the fix. Reopen when a client must
-  act on one rule by itself (an agent that wraps a lone file in an
-  `index.html`); the field is then the table's `name`, already stable.
+  act on one rule by itself; the field is then the table's `name`, already
+  stable.
 
 The rules are format, not policy, by this package's test: each is computed
 from the files alone, and the API refuses the same files the same way. The
