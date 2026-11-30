@@ -2680,17 +2680,6 @@ function isPagePath(path: string): boolean {
 }
 
 /**
- * What a person calls a deployment of these paths: a `page` when it holds one
- * HTML page, a `site` when it holds several or none (CANON.md §6, the two
- * registers). Every surface that names what was just published reads it
- * here, so one upload is called the same thing everywhere; a sentence written
- * without the files talks about the link instead.
- */
-export function publishedNoun(paths: readonly string[]): 'page' | 'site' {
-  return paths.map(canonicalDeployPath).filter(isPagePath).length === 1 ? 'page' : 'site';
-}
-
-/**
  * What to do about a missing home page, read from what the files show, so
  * the refusal names the step that fits: the folder that holds the site when
  * it sits one folder down (the site published from the folder above its

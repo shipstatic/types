@@ -22,7 +22,6 @@ import {
   MAX_PATH_BYTES,
   namedTwice,
   type PlatformLimits,
-  publishedNoun,
   SET_RULES,
   validateFileName,
 } from '../src/index';
@@ -411,18 +410,5 @@ describe('a traversal', () => {
     expect(deployRefusal(sent('index.html', 'a/../b.html'), LIMITS)).toBe(
       'File "a/../b.html" can\'t be published: a folder or file name in its path starts with a dot, is empty, or is too long.',
     );
-  });
-});
-
-describe('what a person calls what they published', () => {
-  it('is a page when the files hold one HTML page, with or without what it links to', () => {
-    expect(publishedNoun(['index.html'])).toBe('page');
-    expect(publishedNoun(['/index.html', 'style.css', 'chart.png'])).toBe('page');
-  });
-
-  it('is a site when they hold several pages, or none', () => {
-    expect(publishedNoun(['index.html', 'about.html'])).toBe('site');
-    expect(publishedNoun(['index.html', '404.html'])).toBe('site');
-    expect(publishedNoun(['photo.png'])).toBe('site');
   });
 });

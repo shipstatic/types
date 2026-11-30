@@ -41,7 +41,7 @@ section of `index.ts`; only a subpath entry (`schemas`) is its own file.
 | Picker Accept Hint | `WEB_FILE_ACCEPT`: a file picker's `accept`, a **hint, never a rule** (an allowlist, where the platform's rule is a blocklist). The API's suite holds the invariant that the picker never offers what the platform refuses |
 | Filename Character Validation | `UNSAFE_FILENAME_CHARS`, `hasUnsafeChars()` |
 | Unbuilt Project Markers | `UNBUILT_PROJECT_MARKERS`, `hasUnbuiltMarker()` |
-| Deploy Rules | `FILE_RULES`, `SET_RULES`, `firstBrokenRule`, `brokenSetRule`, `deployRefusal`, `isPublishedFile`, `DeployEntry`, `canonicalDeployPath`, `namedTwice`, `DEPLOYMENT_INDEX_FILENAME`, `publishedNoun`, and the predicates they read, `validateFileName`, `isDeployablePath` (+ `MAX_PATH_BYTES`) and its structural half `isHiddenPath`. See "Deploy rules" |
+| Deploy Rules | `FILE_RULES`, `SET_RULES`, `firstBrokenRule`, `brokenSetRule`, `deployRefusal`, `isPublishedFile`, `DeployEntry`, `canonicalDeployPath`, `namedTwice`, `DEPLOYMENT_INDEX_FILENAME`, and the predicates they read, `validateFileName`, `isDeployablePath` (+ `MAX_PATH_BYTES`) and its structural half `isHiddenPath`. See "Deploy rules" |
 | Common Responses | `PingResponse` (`timestamp` in unix seconds) |
 | Credential Shapes | `AUTH_BASE_PATH`, `AuthMethod`, `API_KEY` / `DEPLOY_TOKEN` / `OAUTH_TOKEN` / `CALLER`, both halves of the Bearer slot (`readBearerValue` reads it, `TokenKind` + `classifyToken` dispatch on it), `OAuthScope` |
 | Deployment Config Constants | `DEPLOYMENT_CONFIG_FILENAME`, `assertShipJsonSyntax` (syntax only, never schema) |
@@ -465,10 +465,6 @@ the others. `tests/deploy-rules.test.ts` holds it.
   there is no page at all (an image or a PDF alone). The last is the
   commonest refused upload, so without it most people refused would have no
   next step.
-- **What a person calls the result is read here too** (`publishedNoun`): a
-  `page` when the files hold one HTML page, a `site` when they hold several or
-  none (CANON.md §6). Every surface that names what was just published asks
-  it, so one upload is called one thing everywhere.
 - **Every sentence is complete on its own** and names its file once (the set
   rules name none), so every surface shows it as it is.
 - **Paths compare in one form** (`canonicalDeployPath`: one leading slash
