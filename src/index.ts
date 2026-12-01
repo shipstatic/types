@@ -3142,9 +3142,8 @@ export const SHIP_JSON_SYNTAX_REFUSAL =
  * diverging there would reintroduce exactly the false rejection this
  * function exists to avoid.
  *
- * @throws {ShipError} `ErrorType.Config`. The server's own refusal of a
- * config is a 400 of `ErrorType.Validation` (`validation_failed`), so the two
- * places a config can fail answer with different types.
+ * @throws {ShipError} `ErrorType.Validation`, as every refusal of a
+ * deployment's files is, here and from the server.
  */
 export function assertShipJsonSyntax(text: string): void {
   const withoutBom = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
@@ -3153,11 +3152,11 @@ export function assertShipJsonSyntax(text: string): void {
   try {
     parsed = JSON.parse(withoutBom);
   } catch {
-    throw ShipError.config(SHIP_JSON_SYNTAX_REFUSAL, { filePath: DEPLOYMENT_CONFIG_FILENAME });
+    throw ShipError.validation(SHIP_JSON_SYNTAX_REFUSAL, { filePath: DEPLOYMENT_CONFIG_FILENAME });
   }
 
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw ShipError.config(SHIP_JSON_SYNTAX_REFUSAL, { filePath: DEPLOYMENT_CONFIG_FILENAME });
+    throw ShipError.validation(SHIP_JSON_SYNTAX_REFUSAL, { filePath: DEPLOYMENT_CONFIG_FILENAME });
   }
 }
 

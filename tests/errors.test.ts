@@ -1070,13 +1070,13 @@ describe('assertShipJsonSyntax', () => {
     }
   });
 
-  it('reports Config, where the server reports Validation for a config it refuses', () => {
+  it("reports Validation, as every refusal of a deployment's files does", () => {
     try {
       assertShipJsonSyntax('{oops}');
       throw new Error('expected a throw');
     } catch (err) {
       expect(isShipError(err)).toBe(true);
-      expect((err as ShipError).type).toBe(ErrorType.Config);
+      expect((err as ShipError).type).toBe(ErrorType.Validation);
     }
   });
 });
