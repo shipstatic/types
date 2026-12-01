@@ -76,7 +76,7 @@ export const DeploymentSchema = z.object({
   files: z.int().nonnegative().describe('Number of files in the deployment.'),
   size: z.int().nonnegative().describe('Total deployment size in bytes.'),
   status: grown(DeploymentStatus, 'Deployment lifecycle state; "success" means the site is live.'),
-  config: z.boolean().describe('True if the deployment includes a ship.json routing config.'),
+  config: z.boolean().describe('True if the deployment has a ship.json.'),
   password: z.boolean().describe('True if the deployment is password-protected.'),
   labels: z.array(z.string()).describe('Labels attached to the deployment; empty when none.'),
   via: z

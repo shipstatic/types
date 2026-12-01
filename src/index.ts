@@ -3109,6 +3109,15 @@ export type OAuthScopeType = (typeof OAuthScope)[keyof typeof OAuthScope];
 export const DEPLOYMENT_CONFIG_FILENAME = 'ship.json';
 
 /**
+ * What a `ship.json` that is not one JSON object is told: one sentence, the
+ * SDK's before any upload and the API's at upload, so the fault reads the same
+ * wherever it is met. It carries no text of the JSON engine's, which differs
+ * between runtimes.
+ */
+export const SHIP_JSON_SYNTAX_REFUSAL =
+  'ship.json must be one JSON object, like {}. Check its commas, quotes and brackets, and remove any comments.';
+
+/**
  * Assert that a ship.json file is *syntactically* loadable. Syntax only —
  * never schema.
  *
@@ -3143,19 +3152,12 @@ export function assertShipJsonSyntax(text: string): void {
   let parsed: unknown;
   try {
     parsed = JSON.parse(withoutBom);
-  } catch (error) {
-    throw ShipError.config(
-      `${DEPLOYMENT_CONFIG_FILENAME} is not valid JSON: ${(error as Error).message}`,
-      {
-        filePath: DEPLOYMENT_CONFIG_FILENAME,
-      },
-    );
+  } catch {
+    throw ShipError.config(SHIP_JSON_SYNTAX_REFUSAL, { filePath: DEPLOYMENT_CONFIG_FILENAME });
   }
 
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw ShipError.config(`${DEPLOYMENT_CONFIG_FILENAME} must contain a JSON object`, {
-      filePath: DEPLOYMENT_CONFIG_FILENAME,
-    });
+    throw ShipError.config(SHIP_JSON_SYNTAX_REFUSAL, { filePath: DEPLOYMENT_CONFIG_FILENAME });
   }
 }
 

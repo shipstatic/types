@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { assertShipJsonSyntax, ErrorType, isShipError, ShipError } from '../src/index';
+import {
+  assertShipJsonSyntax,
+  ErrorType,
+  isShipError,
+  SHIP_JSON_SYNTAX_REFUSAL,
+  ShipError,
+} from '../src/index';
 
 describe('ShipError construction', () => {
   it('direct constructor sets type, message, status, details and is an Error/ShipError', () => {
@@ -1049,11 +1055,13 @@ describe('assertShipJsonSyntax', () => {
     expect(() => assertShipJsonSyntax('﻿{"cleanUrls":true}')).not.toThrow();
   });
 
-  it('names the file in each refusal', () => {
-    expect(() => assertShipJsonSyntax('{"redirects":[],}')).toThrow(
-      /^ship\.json is not valid JSON: /,
-    );
-    expect(() => assertShipJsonSyntax('[]')).toThrow('ship.json must contain a JSON object');
+  it('says one sentence for every fault, the one the API says too', () => {
+    const sentence =
+      'ship.json must be one JSON object, like {}. Check its commas, quotes and brackets, and remove any comments.';
+    expect(SHIP_JSON_SYNTAX_REFUSAL).toBe(sentence);
+    for (const text of ['{"redirects":[],}', '[]', '// a comment\n{}']) {
+      expect(() => assertShipJsonSyntax(text), text).toThrow(sentence);
+    }
   });
 
   it('rejects valid JSON that is not an object', () => {
@@ -1062,7 +1070,7 @@ describe('assertShipJsonSyntax', () => {
     }
   });
 
-  it('reports Config — the same type the server uses, so the contract matches', () => {
+  it('reports Config, where the server reports Validation for a config it refuses', () => {
     try {
       assertShipJsonSyntax('{oops}');
       throw new Error('expected a throw');

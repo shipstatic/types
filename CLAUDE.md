@@ -44,7 +44,7 @@ section of `index.ts`; only a subpath entry (`schemas`) is its own file.
 | Deploy Rules | `FILE_RULES`, `SET_RULES`, `firstBrokenRule`, `brokenSetRule`, `deployRefusal`, `isPublishedFile`, `DeployEntry`, `canonicalDeployPath`, `namedTwice`, `DEPLOYMENT_INDEX_FILENAME`, and the predicates they read, `validateFileName`, `isDeployablePath` (+ `MAX_PATH_BYTES`) and its structural half `isHiddenPath`. See "Deploy rules" |
 | Common Responses | `PingResponse` (`timestamp` in unix seconds) |
 | Credential Shapes | `AUTH_BASE_PATH`, `AuthMethod`, `API_KEY` / `DEPLOY_TOKEN` / `OAUTH_TOKEN` / `CALLER`, both halves of the Bearer slot (`readBearerValue` reads it, `TokenKind` + `classifyToken` dispatch on it), `OAuthScope` |
-| Deployment Config Constants | `DEPLOYMENT_CONFIG_FILENAME`, `assertShipJsonSyntax` (syntax only, never schema) |
+| Deployment Config Constants | `DEPLOYMENT_CONFIG_FILENAME`, `assertShipJsonSyntax` (syntax only, never schema), `SHIP_JSON_SYNTAX_REFUSAL` (its one sentence, the API's too) |
 | Validation Utilities | `validateIdempotencyKey` (+ `IDEMPOTENCY_KEY_CONSTRAINTS`, which owns the header name too), `normalizeVia`, `validateToken`, `validateApiKey`, `validateDeployToken`, `validateOAuthToken`, `validateCaller`, `validateApiUrl`, `isDeployment`, `validateTtl` (+ `TTL_CONSTRAINTS`) |
 | SPA Check Types | `SPACheckRequest`, `SPACheckResponse` |
 | Static File | `StaticFile`: one file of a deployment, ready to send (path, size, MD5, and its bytes as a `Blob` on every platform) |
