@@ -1404,7 +1404,7 @@ export const DEPLOY_FIELDS = {
   BUILD_COMMAND: 'buildCommand',
   /** @internal See {@link DEPLOY_FIELDS.BUILD_COMMAND}. */
   OUTPUT_DIR: 'outputDir',
-  /** @internal reCAPTCHA proof — `web/www`'s public uploader only. */
+  /** @internal Captcha proof, `web/www`'s public uploader only. */
   CAPTCHA: 'captcha',
 } as const;
 
@@ -3934,7 +3934,7 @@ export interface DeploymentUploadOptions {
    * {@link BUILD_SETTINGS}, checked by {@link validateOutputDir}.
    */
   outputDir?: string;
-  /** @internal reCAPTCHA proof for the anonymous human deploy channel. Only available via /upload endpoint. */
+  /** @internal Captcha proof for the anonymous human deploy channel. Only available via /upload endpoint. */
   captcha?: string;
   /**
    * Makes this deploy replayable instead of repeatable.
