@@ -52,7 +52,7 @@ export type DeploymentStatusType = (typeof DeploymentStatus)[keyof typeof Deploy
  *   indistinguishable in a request. The only thing such a listing's traffic
  *   has in common is the URL its users were handed, so the hosted MCP serves
  *   one DOOR per listing and the door's path IS the value: `gpt`, `cld`,
- *   `crs`.
+ *   `crs`, `cpl`.
  *
  * **A member names the most specific surface the platform can honestly
  * claim**, which is what makes the two FALLBACKS fallbacks rather than peers
@@ -86,6 +86,8 @@ export const DeploymentVia = {
   CLD: 'cld',
   /** Channel: the Cursor marketplace listing → `mcp.<domain>/crs`. */
   CRS: 'crs',
+  /** Channel: the Claude directory's plugin listing → `mcp.<domain>/cpl`. */
+  CPL: 'cpl',
   /**
    * The Gemini CLI extension, before plugin 3.1. Only those older installs
    * send it: the extension now names the hosted MCP's bare URL, which reads

@@ -944,11 +944,12 @@ describe('DeploymentVia — the origin vocabulary', () => {
     }
   });
 
-  it('carries the two channel members the marketplace doors are named for', () => {
+  it('carries the channel members the marketplace doors are named for', () => {
     // The derived loop above cannot assert MEMBERSHIP — it iterates whatever
     // the const happens to hold, so deleting a member keeps it green. These
-    // two are pinned BY NAME because a hosted-MCP door is named for its via
-    // value: `mcp.<domain>/cld` sends `cld` and `/crs` sends `crs`.
+    // are pinned BY NAME because a hosted-MCP door is named for its via
+    // value: `mcp.<domain>/cld` sends `cld`, `/crs` sends `crs` and `/cpl`
+    // sends `cpl`.
     //
     // The failure mode is why it is worth a row: the API drops a via its own
     // types pin does not know, SILENTLY, by design (origin tracking is
@@ -956,8 +957,10 @@ describe('DeploymentVia — the origin vocabulary', () => {
     // the API costs attribution and raises nothing anywhere.
     expect(DeploymentVia.CLD).toBe('cld');
     expect(DeploymentVia.CRS).toBe('crs');
+    expect(DeploymentVia.CPL).toBe('cpl');
     expect(normalizeVia('CLD')).toBe(DeploymentVia.CLD);
     expect(normalizeVia(' crs ')).toBe(DeploymentVia.CRS);
+    expect(normalizeVia('CPL')).toBe(DeploymentVia.CPL);
   });
 
   it('carries the wrapper-declared members, pinned by name with their env slot', () => {
@@ -990,7 +993,7 @@ describe('DeploymentVia — the origin vocabulary', () => {
 
   it('every member is three characters — which is what lets a door path BE its via', () => {
     // The convention that makes channel doors expressible: `/gpt` → 'gpt',
-    // `/cld` → 'cld', `/crs` → 'crs'. Nothing else in the platform enforces
+    // `/cld` → 'cld', `/crs` → 'crs', `/cpl` → 'cpl'. Nothing else in the platform enforces
     // it, so a four-character member would silently break the one property
     // the door table relies on when it spells a path and an attribution the
     // same way.
