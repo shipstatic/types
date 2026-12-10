@@ -3741,20 +3741,47 @@ export const MY_API_KEY_URL = /* @__PURE__ */ (() =>
   `https://my.shipstatic.com${consolePaths().apiKey()}`)();
 
 /**
- * How long an anonymous deployment lives before it expires.
+ * How long an anonymous deployment is promised, counted from its birth.
  *
- * The lifetime of the public tier, and one fact with several readers. The API
- * stamps a deployment's `expires` from it and gives a claim code exactly the
- * same window — a live site with a dead claim link is a coherence bug, so the
- * two are one constant rather than two that agree. Both MCP transports quote
- * the duration in prose an agent reads, and derive it from here rather than
- * writing it out, which they did in eight places until this export existed.
+ * The lifetime of the public tier, and one fact with several readers. The
+ * instant this long after a deployment's birth names the day it is promised
+ * through ({@link publicDeploymentExpiry}), and a claim code lives exactly as
+ * long as its deployment: a live site with a dead claim link is a coherence
+ * bug, so the two are one lease rather than two that agree. Both MCP
+ * transports quote the duration in prose an agent reads, and derive it from
+ * here rather than writing it out.
  *
  * Seconds, spelled in the name: this platform has both second- and
  * millisecond-valued durations, and the pair is only safe when each says which
  * it is.
  */
 export const PUBLIC_DEPLOYMENT_TTL_SECONDS = 3 * 24 * 60 * 60;
+
+const DAY_SECONDS = 24 * 60 * 60;
+
+/**
+ * How long after a date ends in UTC it has ended Anywhere on Earth (UTC-12),
+ * the last place a calendar day is still going.
+ */
+const ANYWHERE_ON_EARTH_SECONDS = 12 * 60 * 60;
+
+/**
+ * When an anonymous deployment born at `created` expires, in unix seconds.
+ *
+ * A public lease is a whole day, never an instant inside one: the UTC date
+ * {@link PUBLIC_DEPLOYMENT_TTL_SECONDS} after the birth is the deployment's
+ * last day, and the lease ends when that date has ended Anywhere on Earth. So
+ * one date is true for every reader: a link sent from London works through
+ * that whole day in Tokyo and in San Francisco. The lease is the lifetime
+ * plus 12 to 36 hours.
+ *
+ * The API stamps `expires` with this, and {@link formatLastDay} reads the
+ * date back from it.
+ */
+export function publicDeploymentExpiry(created: number): number {
+  const promised = created + PUBLIC_DEPLOYMENT_TTL_SECONDS;
+  return promised - (promised % DAY_SECONDS) + DAY_SECONDS + ANYWHERE_ON_EARTH_SECONDS;
+}
 
 /**
  * How long a build may take, start to finish: installing, building and
@@ -3823,6 +3850,40 @@ export function formatTimeRemaining(
   const seconds = expires - now;
   return seconds > 0 ? formatDuration(seconds) : null;
 }
+
+/**
+ * The last day an anonymous deployment is up, in words: `"13 December"`.
+ *
+ * `expires` is the lease {@link publicDeploymentExpiry} stamps, unix SECONDS
+ * as the wire carries it. The day is the same for every reader, wherever they
+ * are, so it is printed with no time and no zone: the deployment is up through
+ * the whole of that date on every calendar on Earth.
+ *
+ * A surface that tells a person how long an unclaimed deployment stays says
+ * it with this, beside the claim link, so one deployment names one date
+ * everywhere. The sentence around it is the surface's own ("The link works
+ * until"). A lease somebody asked for with a `ttl` ends at an instant, not
+ * with a day, and reads through {@link formatTimeRemaining}.
+ */
+export function formatLastDay(expires: number): string {
+  const day = new Date((expires - DAY_SECONDS - ANYWHERE_ON_EARTH_SECONDS) * 1_000);
+  return `${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]}`;
+}
+
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 
 function countOf(count: number, unit: string): string {
   return `${count} ${unit}${count === 1 ? '' : 's'}`;

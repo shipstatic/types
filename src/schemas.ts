@@ -90,7 +90,7 @@ export const DeploymentSchema = z.object({
     .int()
     .nullable()
     .describe(
-      `Unix timestamp (seconds) when the deployment expires; null when permanent. Anonymous deployments expire ${PUBLIC_DEPLOYMENT_TTL_SECONDS / 86_400} days after creation unless claimed; an authenticated deployment carries one only when it requested a ttl.`,
+      `Unix timestamp (seconds) when the deployment expires; null when permanent. An anonymous deployment stays up through the day ${PUBLIC_DEPLOYMENT_TTL_SECONDS / 86_400} days after its creation, and expires once that date has ended everywhere on Earth (12:00 UTC the next day), unless claimed; an authenticated deployment carries one only when it requested a ttl.`,
     ),
   screenshot: z
     .url()

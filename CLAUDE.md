@@ -49,9 +49,9 @@ section of `index.ts`; only a subpath entry (`schemas`) is its own file.
 | SPA Check Types | `SPACheckRequest`, `SPACheckResponse` |
 | Static File | `StaticFile`: one file of a deployment, ready to send (path, size, MD5, and its bytes as a `Blob` on every platform) |
 | Person Name | `personName`, `personShortName`: what a person is ADDRESSED by (name, else address; the first word where room is narrow). A surface that STATES a name as a fact does not call them |
-| Time Remaining / File Size | `formatTimeRemaining`, `formatDuration` / `formatFileSize` (see their sections) |
+| Time Remaining / File Size | `formatTimeRemaining`, `formatDuration`, `formatLastDay` / `formatFileSize` (see their sections) |
 | Console Paths | `consolePaths`, `SECTIONS`, `doors`, the matchers, `billingReturnOf` (see "Console paths") |
-| Platform Constants | `DEFAULT_API`, `PUBLIC_DEPLOYMENT_TTL_SECONDS`, `BUILD_TIME_LIMIT_SECONDS`, `SHIP_ENV`, `SHIP_VIA_ENV`, `MY_API_KEY_URL` (notes below) |
+| Platform Constants | `DEFAULT_API`, `PUBLIC_DEPLOYMENT_TTL_SECONDS`, `publicDeploymentExpiry`, `BUILD_TIME_LIMIT_SECONDS`, `SHIP_ENV`, `SHIP_VIA_ENV`, `MY_API_KEY_URL` (notes below) |
 | Resource Contracts | `DeployInput`, `DeploymentUploadOptions`, `*Resource` interfaces |
 | Billing Types | `BillingInterval`, `Plan`, `PlansResponse`, `BillingPortalSession`, `PlanChangeRefusalDetails`: vocabulary only, spelled as Stripe spells it (`tests/billing-vocabulary.test.ts`). No price or cap is published; `GET /plans` delivers them |
 | Activity Types | `ActivityEvent`, `UserVisibleActivityEvent`, `Activity`, `ActivityMeta`, `ActivityListResponse`. Deliberately **no** `ActivityResource`: the SDK does not reach `GET /activities`, and an interface nothing implements is dead surface |
@@ -91,8 +91,10 @@ Notes on the sections:
 - **`normalizeVia`** lives here because a client reaches the same verdict
   offline, which is this package's test for a format rule.
 - **Platform constants.** `PUBLIC_DEPLOYMENT_TTL_SECONDS` is the anonymous
-  deploy lifetime: the API stamps `expires` and the claim window from it, and
-  both MCP transports derive the duration they quote. `BUILD_TIME_LIMIT_SECONDS`
+  deploy lifetime, and `publicDeploymentExpiry(created)` is the lease it
+  gives: the API stamps `expires` with it ("The last day" below), a claim
+  code lives exactly as long, and both MCP transports derive the duration
+  they quote from the constant. `BUILD_TIME_LIMIT_SECONDS`
   bounds a whole build; the API's wait and the SDK's build timeout import it,
   and fences hold the build service and the docs to it. `SHIP_ENV` is the Node
   SDK's ambient pair (`SHIP_TOKEN`, `SHIP_API_URL`), the complete scrub list
@@ -430,6 +432,33 @@ not validate), never by bytes of this package's own code. If a consumer's size
 budget binds, make the main entry's constants tree-shakeable, which serves
 every helper at once; `sideEffects: false` alone changes nothing (same bytes).
 
+### The last day: a public lease is a date
+
+**An anonymous deployment is promised a day, not an instant.**
+`publicDeploymentExpiry(created)` is the rule: the UTC date
+`PUBLIC_DEPLOYMENT_TTL_SECONDS` after the birth is the deployment's last day,
+and the lease ends when that date has ended Anywhere on Earth (UTC-12), which
+is 12:00 UTC the next day. **`formatLastDay(expires)`** reads the day back from
+the lease, in words (`"13 December"`). An upload at 09:00 UTC on 10 December
+expires at 12:00 UTC on the 14th and is "up until 13 December": a link sent
+from London works through the whole of the 13th in Tokyo and in San Francisco.
+
+The rule and its reading sit side by side because they are one fact with
+several holders: the API stamps the lease, and every surface that shows a
+claim link prints the day. `tests/public-lease.test.ts` holds both to literal
+dates, and holds the day to being whole inside the lease in the earliest and
+the latest zone on Earth.
+
+- **The day carries no time, no zone and no year**: it is the same on every
+  calendar, and a lease is days long.
+- **It reads a public lease only.** A `ttl` somebody asked for ends at an
+  instant, so it reads through `formatTimeRemaining`; a surface picks by the
+  claim link, which only an anonymous deployment carries.
+- **Refused: the day in the reader's own zone.** Two people would read two
+  dates for one link, and an agent relaying the sentence knows no zone.
+- **Refused: rounding a requested `ttl` up to a day.** It would give the
+  owner a lifetime they did not ask for.
+
 ### File size: one number, one reading
 
 **`formatFileSize(bytes, decimals = 1)`** spells a byte count (`"180 KB"`,
@@ -561,12 +590,12 @@ out of this package.** The API reads them too, so they are the grammar's.
 
 | Consumer | Uses |
 |---------|------|
-| `@shipstatic/ship` (SDK and CLI) | all types, `ShipError`, validation utilities, `formatTimeRemaining`, `formatFileSize` (re-exported) |
+| `@shipstatic/ship` (SDK and CLI) | all types, `ShipError`, validation utilities, `formatTimeRemaining`, `formatLastDay`, `formatFileSize` (re-exported) |
 | `@shipstatic/drop` | `FileValidationStatus`, `ValidatableFile`, `PlatformLimits`, `hasUnbuiltMarker`, `WEB_FILE_ACCEPT` |
 | `@shipstatic/mcp`, the VS Code extension | entity types, `formatTimeRemaining` / `formatDuration` (`PUBLIC_EXPIRY` spells the anonymous lifetime with `formatDuration`) |
-| the API and the platform's other Workers | entity types, `ShipError`, constants, `formatFileSize`, the console path grammar |
+| the API and the platform's other Workers | entity types, `ShipError`, constants, `publicDeploymentExpiry`, `formatLastDay`, `formatFileSize`, the console path grammar |
 | the console | entity and response types, `formatTimeRemaining`, `formatFileSize`, the console path grammar |
-| the marketing site | `formatTimeRemaining` |
+| the marketing site | `formatLastDay` |
 
 ## The typecheck covers `tests/` too
 
