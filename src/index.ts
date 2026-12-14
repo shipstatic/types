@@ -4314,6 +4314,7 @@ export type ActivityEvent =
   | 'deployment.claim'
   | 'deployment.flagged' // Internal: HTML content matched a detection rule (not user-visible)
   | 'deployment.open' // Internal: an operator opened hosted content for moderation (not user-visible)
+  | 'deployment.check' // Internal: the site check's verdict on a deployment's content, `meta.verdict`, its reason in `meta.internal` (not user-visible)
   // Domain events
   | 'domain.create'
   | 'domain.update'
