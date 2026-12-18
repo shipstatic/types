@@ -35,11 +35,11 @@ describe('publicDeploymentExpiry', () => {
 
 describe('formatLastDay', () => {
   it.each([
-    ['2026-12-14T12:00:00Z', '13 December'],
-    ['2026-12-15T12:00:00Z', '14 December'],
-    ['2027-01-02T12:00:00Z', '1 January'],
-    ['2028-03-01T12:00:00Z', '29 February'],
-    ['2026-07-01T12:00:00Z', '30 June'],
+    ['2026-12-14T12:00:00Z', 'December 13'],
+    ['2026-12-15T12:00:00Z', 'December 14'],
+    ['2027-01-02T12:00:00Z', 'January 1'],
+    ['2028-03-01T12:00:00Z', 'February 29'],
+    ['2026-07-01T12:00:00Z', 'June 30'],
   ])('a lease ending %s names %s', (expires, day) => {
     expect(formatLastDay(at(expires))).toBe(day);
   });
@@ -49,7 +49,7 @@ describe('formatLastDay', () => {
   it('names a day that is whole inside the lease in every time zone', () => {
     const expires = at('2026-12-14T12:00:00Z');
     const created = at('2026-12-10T23:59:59Z');
-    // 13 December begins first at UTC+14 and ends last at UTC-12.
+    // December 13 begins first at UTC+14 and ends last at UTC-12.
     expect(at('2026-12-13T00:00:00+14:00')).toBeGreaterThan(created);
     expect(at('2026-12-14T00:00:00-12:00')).toBe(expires);
   });

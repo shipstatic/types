@@ -3852,7 +3852,8 @@ export function formatTimeRemaining(
 }
 
 /**
- * The last day an anonymous deployment is up, in words: `"13 December"`.
+ * The last day an anonymous deployment is up, in words: `"December 13"`, month
+ * first, as an American reader writes a date.
  *
  * `expires` is the lease {@link publicDeploymentExpiry} stamps, unix SECONDS
  * as the wire carries it. The day is the same for every reader, wherever they
@@ -3867,7 +3868,7 @@ export function formatTimeRemaining(
  */
 export function formatLastDay(expires: number): string {
   const day = new Date((expires - DAY_SECONDS - ANYWHERE_ON_EARTH_SECONDS) * 1_000);
-  return `${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]}`;
+  return `${MONTHS[day.getUTCMonth()]} ${day.getUTCDate()}`;
 }
 
 const MONTHS = [

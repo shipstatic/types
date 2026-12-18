@@ -439,8 +439,9 @@ every helper at once; `sideEffects: false` alone changes nothing (same bytes).
 `PUBLIC_DEPLOYMENT_TTL_SECONDS` after the birth is the deployment's last day,
 and the lease ends when that date has ended Anywhere on Earth (UTC-12), which
 is 12:00 UTC the next day. **`formatLastDay(expires)`** reads the day back from
-the lease, in words (`"13 December"`). An upload at 09:00 UTC on 10 December
-expires at 12:00 UTC on the 14th and is "up until 13 December": a link sent
+the lease, in words, month first as an American reader writes a date
+(`"December 13"`). An upload at 09:00 UTC on December 10 expires at 12:00 UTC
+on the 14th and is "up until December 13": a link sent
 from London works through the whole of the 13th in Tokyo and in San Francisco.
 
 The rule and its reading sit side by side because they are one fact with
