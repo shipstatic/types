@@ -4361,6 +4361,7 @@ export type ActivityEvent =
   | 'admin.deployment.delete'
   | 'admin.deployment.review' // Internal: an operator reviewed an account's outstanding deployments in one act (not user-visible)
   | 'admin.domain.delete'
+  | 'admin.domain.indexing.update' // Internal: an operator's word on whether search engines may list a domain, `meta.before` and `meta.after` (true always, false never, null not said) (not user-visible)
   | 'admin.impersonate';
 
 // The billing boundary: the stream records the PLATFORM'S own acts, and
