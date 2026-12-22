@@ -315,12 +315,13 @@ export type DomainStatusType = (typeof DomainStatus)[keyof typeof DomainStatus];
  *
  * - `pending`: the site's CNAME does not point at the platform.
  * - `partial`: it does, and the rest does not. Only a `www` domain has a
- *   rest, the apex A record, which serves nothing but the redirect to `www`.
+ *   rest, the apex A record, which serves nothing but the redirect to `www`,
+ *   and which counts only while it is the apex's one address.
  * - `verified`: every required record does. Platform names are born here,
  *   having no records to configure.
  *
  * **The CNAME divides the three because it is the record that serves the
- * site.** `partial` says the site is served and only the redirect is missing;
+ * site.** `partial` says the site is served and only the redirect is not right;
  * an apex A record without the CNAME serves nothing, so it is `pending`. The
  * owner's letter does not depend on that: for the owner, DNS is valid or
  * invalid, `verified` against either other word, and on a domain that has
