@@ -321,7 +321,7 @@ export type DomainStatusType = (typeof DomainStatus)[keyof typeof DomainStatus];
  *   having no records to configure.
  *
  * **The CNAME divides the three because it is the record that serves the
- * site.** `partial` says the site is served and only the redirect is not right;
+ * site.** `partial` says the site is served and only the redirect is missing;
  * an apex A record without the CNAME serves nothing, so it is `pending`. The
  * owner's letter does not depend on that: for the owner, DNS is valid or
  * invalid, `verified` against either other word, and on a domain that has
