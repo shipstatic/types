@@ -53,7 +53,7 @@ section of `index.ts`; only a subpath entry (`schemas`) is its own file.
 | Console Paths | `consolePaths`, `SECTIONS`, `doors`, the matchers, `billingReturnOf` (see "Console paths") |
 | Platform Constants | `DEFAULT_API`, `PUBLIC_DEPLOYMENT_TTL_SECONDS`, `publicDeploymentExpiry`, `BUILD_TIME_LIMIT_SECONDS`, `SHIP_ENV`, `SHIP_VIA_ENV`, `MY_API_KEY_URL` (notes below) |
 | Resource Contracts | `DeployInput`, `DeploymentUploadOptions`, `*Resource` interfaces |
-| Billing Types | `BillingInterval`, `Plan`, `PlansResponse`, `BillingPortalSession`, `PlanChangeRefusalDetails`: vocabulary only, spelled as Stripe spells it (`tests/billing-vocabulary.test.ts`). No price or cap is published; `GET /plans` delivers them |
+| Billing Types | `BillingInterval`, `Plan`, `PlansResponse`, `BillingPortalSession`, `PlanChangeRefusalDetails`: vocabulary only, spelled as Stripe spells it (`tests/billing-vocabulary.test.ts`). No price, cap or limit is published; `GET /plans` delivers them |
 | Activity Types | `ActivityEvent`, `UserVisibleActivityEvent`, `Activity`, `ActivityMeta`, `ActivityListResponse`. Deliberately **no** `ActivityResource`: the SDK does not reach `GET /activities`, and an interface nothing implements is dead surface |
 | File Upload Types | `FileValidationStatus`, `ValidationIssue`, `ValidatableFile`, `FileValidationResult`, `UploadedFile` |
 | Domain Utilities | `isPlatformDomain`, `isCustomDomain`, `extractSubdomain` (a platform domain is a domain under a serve domain, the domain sites are served under; a custom domain is any other), `addressOf`, `deploymentOf`, `isAddress` (a deployment's address: its id as the one first label under a serve domain; `isDeployment` alone accepts any dotted suffix, so it is not the address test), `generate*Url` |
@@ -728,8 +728,8 @@ operator endpoint, even though they have two consumers; the per-account
 capacity grant stays out for the same reason. A third consumer means a
 private package, never this one.
 
-**Its siblings never entered.** The per-plan request limits and grants have one
-holder each, and a fact with one holder needs no owner. `Caps` earned its
+**A plan's grants never entered.** They have one holder, and a fact with one
+holder needs no owner. `Caps` earned its
 place: `Account.usage` and `Account.caps` are the wire, the SDK and the console
 both hold it, and a counted kind added on one side only would be silent.
 

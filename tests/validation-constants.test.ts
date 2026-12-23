@@ -35,6 +35,7 @@ import {
   OAuthScope,
   type OAuthScopeType,
   PASSWORD_CONSTRAINTS,
+  type Plan,
   type PlatformLimits,
   readBearerValue,
   SETUP_TROUBLESHOOTING_ANCHOR,
@@ -362,6 +363,35 @@ describe('Validation Constants - @shipstatic/types', () => {
 
       expect(withSuggestions.suggestions?.maxFileSize).toBe('Upgrade to Pro for more.');
       expect(older.suggestions?.maxFileSize).toBeUndefined();
+    });
+  });
+
+  describe('Plan.limits', () => {
+    const row = {
+      plan: 'pro',
+      name: 'Pro',
+      price: { month: 499, year: 4990 },
+      caps: null,
+    } as const;
+
+    it('is the three request limits under the names GET /limits uses, and nothing else of that answer', () => {
+      const limits = { maxFileSize: 1, maxFilesCount: 2, maxTotalSize: 3 };
+      const plan: Plan = { ...row, limits };
+      // @ts-expect-error a plan publishes no blocklist: that is one list for every plan
+      const leaking: Plan = { ...row, limits: { ...limits, blockedExtensions: ['exe'] } };
+      // @ts-expect-error a plan states all three limits or none
+      const partial: Plan = { ...row, limits: { maxTotalSize: 3 } };
+
+      expect(plan.limits?.maxTotalSize).toBe(3);
+      expect([leaking, partial]).toHaveLength(2);
+    });
+
+    it('is null where a plan publishes no numbers, and absent from an older API', () => {
+      const withheld: Plan = { ...row, limits: null };
+      const older: Plan = row;
+
+      expect(withheld.limits?.maxTotalSize).toBeUndefined();
+      expect(older.limits?.maxTotalSize).toBeUndefined();
     });
   });
 

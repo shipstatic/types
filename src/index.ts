@@ -4151,6 +4151,16 @@ export interface Plan {
    * nothing (a plan sold by conversation publishes no numbers).
    */
   readonly caps: Caps | null;
+  /**
+   * What one deployment may carry on this plan, in the names and the units
+   * `GET /limits` answers with. `null` exactly where `caps` is: a plan
+   * publishes all its numbers or none.
+   *
+   * `GET /limits` stays the answer for one account, which may hold more than
+   * its plan says; this is the plan as it is sold. Absent from an API older
+   * than the field, so a reader treats absence as `null`.
+   */
+  readonly limits?: Readonly<Pick<PlatformLimits, PlatformLimitKey>> | null;
 }
 
 /**
