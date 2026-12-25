@@ -486,8 +486,7 @@ the others. `tests/deploy-rules.test.ts` holds it.
   key), holds no more than the plan allows, and has a home page, `index.html`
   at its root, exactly (`DEPLOYMENT_INDEX_FILENAME`). ShipStatic publishes
   websites, and a website starts at its home page. No exception, a
-  `ship.json` that redirects `/` included: a redirect-only site carries an
-  `index.html` nobody sees.
+  `ship.json` that redirects `/` included.
 - **The home-page refusal ends with the one step that fits the files**
   (`missingIndexAdvice`): the folder to publish when exactly one folder holds
   the shallowest nested `index.html`, the page to rename when there are pages
